@@ -1,0 +1,86 @@
+# Every parameter with its default value (bench/config.py DEFAULTS).
+# An experiment config only needs the keys it changes, e.g.
+#   exp: main_3d
+#   style_ref_methods: [X-StyleID]
+# 【要確認】 marks items whose default is a provisional choice (see README).
+
+exp: example                 # reads outputs/{exp}/, writes results/{exp}/
+outputs_root: outputs
+data_root: data              # data/anime_ref/{set}/, data/style_refs/
+results_root: results
+checkpoints_root: checkpoints
+seed: 0
+device: auto                 # auto | cuda | cpu
+
+eval_res: 256                # 256 | 512
+resize_mode: short_side      # short_side | long_side | square
+depth_is_alpha_normalized: true   # 【要確認】 false: depth/ is sum(w_i z_i) and is divided by alpha
+bg: white                    # white | none: texture metrics composite onto white with the reference alpha
+splits:
+  consistency: [test, orbit]
+  texture: [test, orbit]
+anime_ref_sets: [danbooru, vroid]
+style_ref_methods: []        # methods given data/style_refs/ (csd_ref, artfid)
+always_include_reference: true    # also evaluate `reference` for identity-baseline metrics
+lpips_mask: spatial_mean     # 【要確認】 spatial_mean | mask_zero
+
+metrics:
+  geo_warp:
+    alpha_threshold: 0.5
+    erode_px: 2              # at eval_res=256, scaled with eval_res
+    tau_d: 0.01
+    occlusion_support: bilinear   # bilinear | nearest (spec literal); see README
+    depth_source: reference  # reference | method
+    min_valid_ratio: 0.05
+    short_max_deg: 15.0
+    long_min_deg: 30.0
+    long_max_deg: 60.0
+    orbit_short_step: 1
+    orbit_long_step: 7
+  flow_warp:
+    flow_source: stylized    # 【要確認】 stylized | content
+    warp_mode: softmax_splat # softmax_splat | backward
+    beta: 20.0
+    weight_eps: 1.0e-4
+    alpha_threshold: 0.5
+    short_step: 1
+    long_step: 7
+    raft_iters: 12
+  met3r:
+    steps: [1]
+    long_step: 7
+    compute_long: false
+    img_size: 256
+  clip_dc:
+    model: ViT-L-14
+    pretrained: openai
+    variant: standard        # standard | in2n_paper
+  bake_residual:
+    alpha_threshold: 0.5
+  fid_kid:
+    mode: clean
+    kid_max_subset: 1000     # subset size = min(kid_max_subset, N // 2)
+    kid_num_subsets: 100
+  csd: {}
+  artfid:
+    mode: art_fid            # art_fid | art_fid_inf
+    content_metric: lpips
+    batch_size: 1            # >1 only if all images share one size
+  dino_struct:
+    model: dino_vitb8
+    input_size: 224
+    reduction: mean          # mean | frobenius (Splice)
+  cfsd:
+    layer: relu3_1           # 【要確認】 relu1_1 | relu2_1 | relu3_1 | relu4_1 | relu5_1
+  delta_e_lowpass:
+    sigma_px_at_512: 8.0
+    erode_px: 2
+    alpha_threshold: 0.5
+  arcface:
+    model: buffalo_l
+    det_size: 640
+  sharpness:
+    erode_px: 2
+    alpha_threshold: 0.5
+  nvs_quality:
+    alpha_threshold: 0.5

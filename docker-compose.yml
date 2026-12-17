@@ -1,0 +1,45 @@
+# Usage:
+#   docker compose build metrics
+#   docker compose run --rm metrics eval --config configs/experiments/example.yaml
+#   docker compose run --rm --entrypoint pytest metrics -q
+#
+# The repo is bind-mounted at /workspace, so code edits need no rebuild. Data
+# locations can be overridden via .env (see .env.example). All weight caches
+# live under ./checkpoints (gitignored). Runs as the host user so results are
+# not root-owned.
+x-metrics: &metrics
+  build:
+    context: .
+    dockerfile: docker/eval/Dockerfile
+  image: avatar-bench:latest
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /workspace
+  volumes:
+    - .:/workspace
+    - ${OUTPUTS_DIR:-./outputs}:/workspace/outputs
+    - ${DATA_DIR:-./data}:/workspace/data
+    - ${RESULTS_DIR:-./results}:/workspace/results
+    # One anime reference set mounted read-only straight from its dataset folder
+    # (a flat directory of images), as data/anime_ref/${ANIME_REF_NAME}.
+    - ${ANIME_REF_DIR:-./data/anime_ref/cc0}:/workspace/data/anime_ref/${ANIME_REF_NAME:-cc0}:ro
+  environment:
+    - HOME=/workspace/checkpoints/home
+    - TORCH_HOME=/workspace/checkpoints/torch
+    - HF_HOME=/workspace/checkpoints/hf
+    - XDG_CACHE_HOME=/workspace/checkpoints/cache
+    - PYTHONHASHSEED=0
+    - CUBLAS_WORKSPACE_CONFIG=:4096:8
+    - NVIDIA_VISIBLE_DEVICES=${NVIDIA_VISIBLE_DEVICES:-all}
+  ipc: host
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  metrics: *metrics
+  # Same service under the name used in the spec.
+  eval: *metrics

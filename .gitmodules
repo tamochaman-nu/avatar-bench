@@ -1,0 +1,9 @@
+[submodule "third_party/MEt3R"]
+	path = third_party/MEt3R
+	url = https://github.com/mohammadasim98/MEt3R.git
+[submodule "third_party/CSD"]
+	path = third_party/CSD
+	url = https://github.com/learn2phoenix/CSD.git
+[submodule "third_party/CLIP"]
+	path = third_party/CLIP
+	url = https://github.com/openai/CLIP.git

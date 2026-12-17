@@ -1,0 +1,16 @@
+numpy<2.3
+scipy
+pandas
+pyyaml
+tqdm
+pillow
+opencv-python-headless
+scikit-image
+scikit-learn
+lpips==0.1.4
+open_clip_torch
+clean-fid==0.1.35
+insightface==0.7.3
+onnxruntime-gpu==1.22.0  # CUDA 12 build; the 1.31 default wheel needs CUDA 13 (libcublasLt.so.13)
+gdown
+pytest

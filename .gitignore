@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+checkpoints/*
+outputs/*
+!outputs/.gitkeep
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+
+# Private / machine-specific files (kept locally, never published)
+.env.*
+!.env.example
+*.log
+.claude/
+.vscode/
+# Markdown other than the top-level README stays local
+*.md
+!/README.md
+# Experiment configs stay local; only the template is published
+configs/experiments/*
+!configs/experiments/example.yaml
